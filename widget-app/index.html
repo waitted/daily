@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widgets</title>
+<style>
+  :root {
+    --pink: #ffd6e0;
+    --mint: #c9e4de;
+    --paper: #fff7ec;
+    --yellow: #fff1b8;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: Georgia, serif;
+    background: var(--paper);
+    padding: 2rem;
+  }
+  .widget {
+    max-width: 480px;
+    margin: 0 auto 1.25rem;
+    border: 3px solid #000;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #000;
+  }
+  .widget:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+  .widget h2 { font-size: 1rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .widget p { font-size: 2rem; font-weight: bold; margin-top: 0.5rem; }
+  .detail {
+    max-width: 560px;
+    margin: 0 auto;
+    border: 3px solid #000;
+    border-radius: 10px;
+    background: #fff;
+    padding: 1.5rem;
+    box-shadow: 4px 4px 0 #000;
+  }
+  .detail h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+  .detail img { width: 100%; border: 3px solid #000; border-radius: 6px; display: block; }
+  .detail .def { font-size: 1.15rem; margin: 0.75rem 0; }
+  .detail .ex { font-style: italic; margin-top: 0.75rem; }
+  .back {
+    display: inline-block;
+    border: 3px solid #000;
+    border-radius: 8px;
+    background: var(--yellow);
+    font: inherit;
+    font-weight: bold;
+    padding: 0.4rem 1rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+  }
+  .back:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+  dt { font-weight: bold; margin-top: 0.75rem; }
+  dd { margin-left: 0; }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<div id="detail" hidden></div>
+
+<script>
+const FRENCH_WORDS = [
+  {
+    word: "flâner",
+    def: "to stroll around slowly and aimlessly, for pleasure",
+    forms: "je flâne · tu flânes · il/elle flâne · nous flânons · vous flânez · ils/elles flânent",
+    ex: "J'aime flâner le long de la Seine le dimanche."
+  },
+  {
+    word: "tutoyer",
+    def: "to address someone with the informal 'tu' instead of the formal 'vous'",
+    forms: "je tutoie · tu tutoies · il/elle tutoie · nous tutoyons · vous tutoyez · ils/elles tutoient",
+    ex: "Entre amis, on se tutoie."
+  },
+  {
+    word: "éblouir",
+    def: "to dazzle, to blind with light or beauty",
+    forms: "j'éblouis · tu éblouis · il/elle éblouit · nous éblouissons · vous éblouissez · ils/elles éblouissent",
+    ex: "Le soleil éblouit la neige fraîche."
+  }
+];
+
+const WIDGETS = [
+  {
+    id: "french",
+    title: "French",
+    preview: () => FRENCH_WORDS[Math.floor(Math.random() * FRENCH_WORDS.length)].word,
+    color: "var(--pink)",
+    render: w => {
+      const e = FRENCH_WORDS[Math.floor(Math.random() * FRENCH_WORDS.length)];
+      return `<h1>${e.word}</h1>
+        <p class="def">${e.def}</p>
+        <dl><dt>Conjugation</dt><dd>${e.forms}</dd><dt>Example</dt><dd class="ex">${e.ex}</dd></dl>`;
+    }
+  },
+  {
+    id: "art",
+    title: "Art",
+    preview: () => "Girl with a Pearl Earring",
+    color: "var(--mint)",
+    render: () => `<h1>Girl with a Pearl Earring</h1>
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Meisje_met_de_parel.jpg?width=800" alt="Girl with a Pearl Earring">
+      <p class="def">Johannes Vermeer, c. 1665. Known as the "Mona Lisa of the North", it shows a girl glancing over her shoulder, wearing an exotic turban and a large pearl earring. Not a commissioned portrait — a <i>tronie</i>, a study of a face and costume.</p>`
+  }
+];
+
+const list = document.getElementById("list");
+const detail = document.getElementById("detail");
+
+function showList() {
+  detail.hidden = true;
+  list.hidden = false;
+  list.innerHTML = WIDGETS.map(w => `
+    <div class="widget" style="background:${w.color}" data-id="${w.id}">
+      <h2>${w.title}</h2>
+      <p>${w.preview()}</p>
+    </div>`).join("");
+}
+
+list.addEventListener("click", e => {
+  const el = e.target.closest(".widget");
+  if (!el) return;
+  const w = WIDGETS.find(w => w.id === el.dataset.id);
+  list.hidden = true;
+  detail.hidden = false;
+  detail.innerHTML = `<button class="back">← Back</button><div class="detail">${w.render()}</div>`;
+});
+
+detail.addEventListener("click", e => {
+  if (e.target.closest(".back")) showList();
+});
+
+showList();
+</script>
+</body>
+</html>
