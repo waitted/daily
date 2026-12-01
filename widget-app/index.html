@@ -55,6 +55,7 @@
     box-shadow: 3px 3px 0 #000;
   }
   .back:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+  .label { display: block; text-align: center; font-size: 1.3rem; margin: 1.5rem 0 1rem; }
   dt { font-weight: bold; margin-top: 0.75rem; }
   dd { margin-left: 0; }
 </style>
@@ -85,27 +86,44 @@ const FRENCH_WORDS = [
   }
 ];
 
+const WIKI_SEARCH = w => `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(w)}`;
+
 const WIDGETS = [
   {
     id: "french",
-    title: "French",
+    title: "🇫🇷 French",
+    section: "daily",
     preview: () => FRENCH_WORDS[Math.floor(Math.random() * FRENCH_WORDS.length)].word,
     color: "var(--pink)",
     render: w => {
       const e = FRENCH_WORDS[Math.floor(Math.random() * FRENCH_WORDS.length)];
       return `<h1>${e.word}</h1>
         <p class="def">${e.def}</p>
-        <dl><dt>Conjugation</dt><dd>${e.forms}</dd><dt>Example</dt><dd class="ex">${e.ex}</dd></dl>`;
+        <dl><dt>Conjugation</dt><dd>${e.forms}</dd><dt>Example</dt><dd class="ex">${e.ex}</dd></dl>
+        <p><a href="${WIKI_SEARCH(e.word)}">Wikipedia</a></p>`;
     }
   },
   {
     id: "art",
-    title: "Art",
+    title: "🖼️ Art",
+    section: "daily",
     preview: () => "Girl with a Pearl Earring",
     color: "var(--mint)",
     render: () => `<h1>Girl with a Pearl Earring</h1>
       <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Meisje_met_de_parel.jpg?width=800" alt="Girl with a Pearl Earring">
-      <p class="def">Johannes Vermeer, c. 1665. Known as the "Mona Lisa of the North", it shows a girl glancing over her shoulder, wearing an exotic turban and a large pearl earring. Not a commissioned portrait — a <i>tronie</i>, a study of a face and costume.</p>`
+      <p class="def">Johannes Vermeer, c. 1665. Known as the "Mona Lisa of the North", it shows a girl glancing over her shoulder, wearing an exotic turban and a large pearl earring. Not a commissioned portrait — a <i>tronie</i>, a study of a face and costume.</p>
+      <p><a href="https://en.wikipedia.org/wiki/Girl_with_a_Pearl_Earring">Wikipedia</a></p>`
+  },
+  {
+    id: "book",
+    title: "📖 Book",
+    section: "weekly",
+    color: "var(--yellow)",
+    preview: () => "The Little Prince",
+    render: () => `<h1>The Little Prince</h1>
+      <p class="def">A pilot stranded in the desert meets a small prince from asteroid B-612. A short fable about what matters, written for grown-ups who used to be children.</p>
+      <dl><dt>Author</dt><dd>Antoine de Saint-Exupéry (1943)</dd><dt>Quote</dt><dd class="ex">“One sees clearly only with the heart. What is essential is invisible to the eye.”</dd></dl>
+      <p><a href="https://en.wikipedia.org/wiki/The_Little_Prince">Wikipedia</a></p>`
   }
 ];
 
@@ -115,11 +133,13 @@ const detail = document.getElementById("detail");
 function showList() {
   detail.hidden = true;
   list.hidden = false;
-  list.innerHTML = WIDGETS.map(w => `
-    <div class="widget" style="background:${w.color}" data-id="${w.id}">
-      <h2>${w.title}</h2>
-      <p>${w.preview()}</p>
-    </div>`).join("");
+  list.innerHTML = ["daily", "weekly"].map(s => `
+    <i class="label">${s}</i>
+    ${WIDGETS.filter(w => w.section === s).map(w => `
+      <div class="widget" style="background:${w.color}" data-id="${w.id}">
+        <h2>${w.title}</h2>
+        <p>${w.preview()}</p>
+      </div>`).join("")}`).join("");
 }
 
 list.addEventListener("click", e => {
